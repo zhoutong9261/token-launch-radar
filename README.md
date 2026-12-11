@@ -1,9 +1,20 @@
-# Token Launch Radar — make.fun bounty entry
+# token-launch-radar
 
-Ranks the 135 pre-token protocols with the most implied value in the sealed
-snapshot of 2026-11-14, and shows the farm plan for each one. Pure TVL times
-category multiple; growth and maturity are set to 1.0, so the board is a control
-ranking, not a prediction.
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/zhoutong9261/token-launch-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/zhoutong9261/token-launch-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
+Ranks the 135 pre-token protocols with the most implied value in the sealed snapshot of 2026-11-14, and shows the farm plan for each one. Pure TVL times category multiple; growth and maturity are set to 1.0, so the board is a control ranking, not a prediction.
+
+## Run it
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
 
 ## Method (all from the snapshot itself)
 
