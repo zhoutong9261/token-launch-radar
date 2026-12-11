@@ -21,7 +21,7 @@
 // Outside the grading container the input defaults to /input/snapshot.json
 // and the output to /output, or MAKEFUN_OUTPUT_DIR when that is set.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { boardIssue, buildBoard, dashboardData, parseSnapshot } from './lib/model.ts';
@@ -149,7 +149,13 @@ function copyDirectory(from: string, to: string): string[] {
     if (name.startsWith('.')) continue;
     const path = join(from, name);
     if (!statSync(path).isFile()) continue;
-    copyFileSync(path, join(to, name));
+    // copyFileSync keeps the source file's mode: a read-only repository
+    // (the grader mounts /bot 0444) would leave a read-only copy behind,
+    // and the dashboard rewrite below could not overwrite app.js. Make
+    // every copy 0644, readable by any user as the grader requires.
+    const dest = join(to, name);
+    copyFileSync(path, dest);
+    chmodSync(dest, 0o644);
     copied.push(name);
   }
   return copied;
