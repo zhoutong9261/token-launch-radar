@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Launch Radar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <div class="sub"><span class="pill" title="Sealed snapshot date. Every TVL and multiple comes from that snapshot.">Snapshot 2026-11-14</span><span class="pill" title="Pure TVL times category multiple. Growth and maturity factors set to 1.0.">TVL × category</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<main>
+  <section class="card" aria-label="Top 10">
+    <div class="card-h"><span>Top 10 · Implied</span><span class="muted" id="top10tot"></span></div>
+    <svg id="top10" role="img" aria-label="Top 10 protocols by implied value"></svg>
+  </section>
+  <section class="card" aria-label="Categories">
+    <div class="card-h"><span>Categories · Implied share</span><span class="muted" id="catchip"></span></div>
+    <div id="cats"></div>
+  </section>
+  <section class="card">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search" aria-label="Search protocols" autocomplete="off">
+      <select id="cat" aria-label="Category filter"></select>
+      <button id="flagbtn" aria-pressed="false" title="Show only flagged rows: qualification-doubtful and token-live-since-snapshot.">⚠ Flagged</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="twrap"><table id="tbl">
+      <thead><tr>
+        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="cat">Category</th>
+        <th data-k="tvl" class="num">TVL</th><th data-k="impl" class="num">Implied</th>
+        <th data-k="mult" class="num">×</th><th data-k="chg" class="num">7d</th>
+        <th data-k="chains">Chains</th><th data-k="flag">Flag</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="pager"><button id="prev">‹ Prev</button><span id="pageinfo"></span><button id="next">Next ›</button></div>
+  </section>
+</main>
+<div id="detail" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true">
+    <button id="close" aria-label="Close">✕</button>
+    <div id="dhead"></div>
+    <div id="dbody"></div>
+    <ol id="steps"></ol>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
