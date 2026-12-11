@@ -1,66 +1,147 @@
-// Token Launch Radar — entry program (Node 22, standard library only).
+// Token Radar entry point (Node 22, standard library only).
 //
-// The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>),
-// scores every pre-token protocol with the model in lib/model.ts, writes the ranked board to
-// /output/board.json, and copies this repository's dashboard/ and screenshots/ to /output.
-// The dashboard's page embeds its data as three constants (CATS / MULTS / ROWS in app.js);
-// this program regenerates those constants from the same board, so the page and the board
-// never disagree. Last, it writes /output/dossier.json, the summary the judge reads, with
-// the vendored make.fun library.
+// Reads the sealed snapshot, scores it with lib/model.ts, and writes the
+// submission into the output directory:
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
+//   board.json            the ranked board, {"rows": [...]}
+//   dashboard/            the static page, with app.js data lines (CATS,
+//                         MULTS, ROWS) regenerated from the same board
+//   screenshots/          the three views of the page
+//   dossier.json          the judge's summary, via vendor/makefun-board.ts
+//
+// The program is deterministic: no clock, no randomness, no network. Run
+// it twice and the outputs are byte-identical. If the board would fail the
+// gate — a missing watchlist slug, a broken rank order, a bad farm plan —
+// it exits without writing anything, instead of handing in a board the
+// scorer refuses.
+//
+//   node main.ts --input /input/snapshot.json --output /output
+//   MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
+//
+// Outside the grading container the input defaults to /input/snapshot.json
+// and the output to /output, or MAKEFUN_OUTPUT_DIR when that is set.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { boardIssue, buildBoard, dashboardData, parseSnapshot } from './lib/model.ts';
-import type { AnalysisData } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
+/** Where this file lives: the repository root, beside dashboard/ and screenshots/. */
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
 
-/** The scorer's own caps (reference/gate.json): the text cap shapes the bytes, the rest refuse. */
-const TEXT_MAX_BYTES = 65_536;
-const SCREENSHOT_CAPS = { max: 4, max_bytes: 524_288 };
+/** The dossier's text cap, and the caps the scorer refuses past. */
+const DOSSIER_TEXT_MAX_BYTES = 65_536;
+const SCREENSHOT_LIMIT = { max: 4, max_bytes: 524_288 };
+const DASHBOARD_LIMIT = { max_files: 400, max_bytes: 4_194_304 };
+const DOSSIER_LIMIT_BYTES = 1_572_864;
+
+/** A screenshot name the dossier accepts. */
 const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 
-/** --name <value> out of the arguments, or the fallback. */
-function arg(name: string, fallback: string): string {
-  const at = process.argv.indexOf(`--${name}`);
-  if (at >= 0 && at + 1 < process.argv.length) return process.argv[at + 1]!;
-  const withEquals = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return withEquals === undefined ? fallback : withEquals.slice(name.length + 3);
+/** Fail loudly with a message on stderr and a non-zero exit. */
+function fail(message: string, code = 1): never {
+  process.stderr.write(`token radar: ${message}\n`);
+  process.exit(code);
 }
 
-const inputArg = arg('input', '/input');
+/** The value after `--name value` or `--name=value`, or the fallback. */
+function option(name: string, fallback: string): string {
+  const args = process.argv.slice(2);
+  const at = args.indexOf(`--${name}`);
+  if (at >= 0 && at + 1 < args.length) return args[at + 1]!;
+  const joined = args.find((a) => a.startsWith(`--${name}=`));
+  return joined === undefined ? fallback : joined.slice(name.length + 3);
+}
+
+// ------------------------------------------------------------------ inputs
+
+const inputArg = option('input', '/input');
 const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
 if (!existsSync(inputFile)) {
-  process.stderr.write(`token radar: no snapshot at ${inputFile}: pass --input <snapshot.json|directory> or mount the sealed /input\n`);
-  process.exit(2);
+  fail(`no snapshot at ${inputFile}: pass --input <snapshot.json|directory> or mount the sealed /input`, 2);
 }
-const out = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
+const outDir = option('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
-const analysisPath = join(here, 'data', 'analysis.json');
-if (!existsSync(analysisPath)) {
-  process.stderr.write(`token radar: no analysis data at ${analysisPath}\n`);
-  process.exit(2);
+let snapshotText: string;
+try {
+  snapshotText = readFileSync(inputFile, 'utf8');
+} catch {
+  fail(`cannot read ${inputFile}`, 2);
 }
-const analysis = JSON.parse(readFileSync(analysisPath, 'utf8')) as AnalysisData;
-
-const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
-const board = buildBoard(snapshot, analysis);
+const snapshot = parseSnapshot(snapshotText);
+const board = buildBoard(snapshot);
 const issue = boardIssue(board, snapshot);
-if (issue !== null) {
-  process.stderr.write(`token radar: the model wrote a board the gate refuses: ${issue}\n`);
-  process.exit(1);
+if (issue !== null) fail(`the model wrote a board the gate refuses: ${issue}`);
+
+// ------------------------------------------------------------------ dashboard data lines
+
+/**
+ * JSON the way the dashboard's data lines spell it: a comma followed by a
+ * space between items, a colon followed by a space between a key and its
+ * value — except the ROWS line, which packs its rows tight with bare
+ * commas. The dashboard source was written with those two spellings, and
+ * the regenerated lines must match them byte for byte.
+ */
+function pythonJson(value: unknown, compact = false): string {
+  const comma = compact ? ',' : ', ';
+  const colon = compact ? ':' : ': ';
+  if (value === null) return 'null';
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error(`dashboard data holds a non-finite number: ${value}`);
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (Array.isArray(value)) return `[${value.map((v) => pythonJson(v, compact)).join(comma)}]`;
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>);
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}${colon}${pythonJson(v, compact)}`).join(comma)}}`;
+  }
+  throw new Error(`dashboard data holds a ${typeof value}, which has no JSON form`);
 }
 
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
+/**
+ * Rewrite one data line of the dashboard script: the statement that
+ * declares `name` is replaced whole, however many lines it spans, with a
+ * fresh single-line declaration carrying `value`. Anything else in the
+ * script is left exactly as the repository holds it, so the page's code is
+ * the repository's code and only its data is regenerated.
+ */
+function rewriteDataLine(script: string, name: string, value: unknown, compact = false): string {
+  const lines = script.split('\n');
+  const startPattern = new RegExp(`^(\\s*)(?:const|let|var)\\s+${name}\\s*=`);
+  let start = -1;
+  let indent = '';
+  for (let i = 0; i < lines.length; i++) {
+    const found = startPattern.exec(lines[i]!);
+    if (found !== null) {
+      start = i;
+      indent = found[1]!;
+      break;
+    }
+  }
+  if (start === -1) fail(`dashboard/app.js has no ${name} data line to regenerate`);
+  let end = start;
+  while (end < lines.length && !/;\s*$/.test(lines[end]!)) end++;
+  if (end >= lines.length) fail(`dashboard/app.js ${name} data line never ends`);
+  lines.splice(start, end - start + 1, `${indent}const ${name}=${pythonJson(value, compact)};`);
+  return lines.join('\n');
+}
 
-/** Copy one directory's regular files into `to`, skipping names that start with a dot. */
-function copyFiles(from: string, to: string): string[] {
+/** The dashboard script with its three data lines regenerated from this run's board. */
+function regenerateDashboardScript(script: string): string {
+  const data = dashboardData(board, snapshot.watchlist);
+  let next = rewriteDataLine(script, 'CATS', data.cats);
+  next = rewriteDataLine(next, 'MULTS', data.mults);
+  next = rewriteDataLine(next, 'ROWS', data.rows, true);
+  return next;
+}
+
+// ------------------------------------------------------------------ outputs
+
+/** Copy one directory's regular files into `to`, skipping dot-names. Returns the names copied. */
+function copyDirectory(from: string, to: string): string[] {
   if (!existsSync(from)) return [];
   mkdirSync(to, { recursive: true });
   const copied: string[] = [];
@@ -74,58 +155,44 @@ function copyFiles(from: string, to: string): string[] {
   return copied;
 }
 
-const dashOut = join(out, 'dashboard');
-mkdirSync(dashOut, { recursive: true });
-copyFileSync(join(here, 'dashboard', 'index.html'), join(dashOut, 'index.html'));
-copyFileSync(join(here, 'dashboard', 'styles.css'), join(dashOut, 'styles.css'));
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
 
-/**
- * Regenerate the page's embedded data from the board just scored: the three constants the
- * page opens with. Everything else in app.js is the page's code and is copied as written.
- * The constants are written in the page's own spellings (categories and multiples joined
- * with ', ', rows compact), so a rebuild of the same board writes the same bytes.
- */
-const appJs = readFileSync(join(here, 'dashboard', 'app.js'), 'utf8');
-const { cats, mults, rows } = dashboardData(board, snapshot);
-const catsLine = `const CATS=[${cats.map((c) => JSON.stringify(c)).join(', ')}];`;
-const multsLine = `const MULTS=[${mults.map((m) => String(m)).join(', ')}];`;
-const rowsLine = `const ROWS=[${rows.map((r) => JSON.stringify(r)).join(',')}];`;
-const lines = appJs.split('\n');
-let replaced = 0;
-for (let i = 0; i < lines.length; i++) {
-  if (lines[i]!.startsWith('const CATS=')) {
-    lines[i] = catsLine;
-    replaced++;
-  } else if (lines[i]!.startsWith('const MULTS=')) {
-    lines[i] = multsLine;
-    replaced++;
-  } else if (lines[i]!.startsWith('const ROWS=')) {
-    lines[i] = rowsLine;
-    replaced++;
-  }
+const dashboardSource = join(repoRoot, 'dashboard');
+const dashboardTarget = join(outDir, 'dashboard');
+const copiedDashboard = copyDirectory(dashboardSource, dashboardTarget);
+if (!copiedDashboard.includes('app.js') || !copiedDashboard.includes('index.html')) {
+  fail('dashboard/ must hold index.html and app.js');
 }
-if (replaced !== 3) {
-  process.stderr.write(`token radar: dashboard/app.js holds ${replaced} of the 3 data constants (CATS, MULTS, ROWS)\n`);
-  process.exit(1);
+const appJsPath = join(dashboardTarget, 'app.js');
+const regenerated = regenerateDashboardScript(readFileSync(appJsPath, 'utf8'));
+for (const name of ['CATS', 'MULTS', 'ROWS']) {
+  if (!regenerated.includes(`const ${name}=`)) fail(`regenerated dashboard/app.js lost its ${name} data line`);
 }
-writeFileSync(join(dashOut, 'app.js'), lines.join('\n'));
+writeFileSync(appJsPath, regenerated);
 
-const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
+const shots = copyDirectory(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'));
 if (shots.length < 3) {
-  process.stderr.write(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
-  process.exit(1);
+  fail(`screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view`);
 }
 for (const name of shots) {
-  if (!IMAGE_NAME.test(name)) {
-    process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
-    process.exit(1);
+  if (!IMAGE_NAME.test(name)) fail(`screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters`);
+  if (statSync(join(outDir, 'screenshots', name)).size > SCREENSHOT_LIMIT.max_bytes) {
+    fail(`screenshots/${name} is over the 512 KiB cap`);
   }
 }
 
-// The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
+// The dossier is written last: the scorer rebuilds it from this output and compares bytes.
+const dossier = buildDossier(outDir, {
+  text_max_bytes: DOSSIER_TEXT_MAX_BYTES,
+  screenshots: SCREENSHOT_LIMIT,
+  dashboard: DASHBOARD_LIMIT,
+});
+if (dossier.length > DOSSIER_LIMIT_BYTES) fail(`dossier.json is ${dossier.length} bytes, over the 1.5 MiB cap`);
+writeFileSync(join(outDir, 'dossier.json'), dossier);
 
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored\n` +
-    `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
+    `token radar: wrote ${join(outDir, 'board.json')}, ${join(outDir, 'dashboard')} (${copiedDashboard.length} files), ` +
+    `${join(outDir, 'screenshots')} (${shots.length} images) and ${join(outDir, 'dossier.json')} (${dossier.length} bytes)\n`,
 );
