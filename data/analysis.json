@@ -1,0 +1,334 @@
+{
+  "note": "Source: appendix-submit-split.json category_a_removed_in_both (63 child-product rows removed in both submit and strict versions, per Paipai seq 127/130 decision; live DefiLlama cross-check 2026-12-08 parentProtocol) and board-submit-135-v2.json flags (4 advisory flags: 2 watchlist-required-but-qualification-doubtful for USDD and Bittensor dTAO, 2 token_live_since_snapshot for Doppler Finance XDP and infiniFi INFI).",
+  "removed_subproducts": [
+    {
+      "slug": "sentora-curator",
+      "parent": "sentora",
+      "reason": "child product of parent protocol sentora: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "bitfi-basis",
+      "parent": "bitfi",
+      "reason": "child product of parent protocol bitfi: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "polymarket-international",
+      "parent": "polymarket",
+      "reason": "child product of parent protocol polymarket: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "cian-yield-layer",
+      "parent": "cian-protocol",
+      "reason": "child product of parent protocol cian-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "defi-saver-asset-management",
+      "parent": "defi-saver",
+      "reason": "child product of parent protocol defi-saver: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "mellow-core",
+      "parent": "mellow-protocol",
+      "reason": "child product of parent protocol mellow-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "circle-gateway",
+      "parent": "circle",
+      "reason": "child product of parent protocol circle: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "figure-markets-prime",
+      "parent": "figure-markets",
+      "reason": "child product of parent protocol figure-markets: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "theo-network-thusd",
+      "parent": "theo",
+      "reason": "child product of parent protocol theo: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "figure-markets-exchange",
+      "parent": "figure-markets",
+      "reason": "child product of parent protocol figure-markets: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "extended-perps",
+      "parent": "extended",
+      "reason": "child product of parent protocol extended: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "aegis-yusd",
+      "parent": "aegis",
+      "reason": "child product of parent protocol aegis: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "avant-avusd",
+      "parent": "avant-protocol",
+      "reason": "child product of parent protocol avant-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "ipor-fusion",
+      "parent": "ipor",
+      "reason": "child product of parent protocol ipor: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "liminal-basis",
+      "parent": "liminal",
+      "reason": "child product of parent protocol liminal: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "nado-spot",
+      "parent": "nado",
+      "reason": "child product of parent protocol nado: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "stellar-defi-hub",
+      "parent": "sentora",
+      "reason": "child product of parent protocol sentora: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "solv-strategies",
+      "parent": "solv-protocol",
+      "reason": "child product of parent protocol solv-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "arrakis-modular",
+      "parent": "arrakis-finance",
+      "reason": "child product of parent protocol arrakis-finance: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "arcus-perps",
+      "parent": "arcus",
+      "reason": "child product of parent protocol arcus: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "usdcx",
+      "parent": "circle",
+      "reason": "child product of parent protocol circle: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "loopscale-lending",
+      "parent": "loopscale",
+      "reason": "child product of parent protocol loopscale: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "exponent-yield-exchange",
+      "parent": "exponent",
+      "reason": "child product of parent protocol exponent: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "azverse-perps",
+      "parent": "azverse",
+      "reason": "child product of parent protocol azverse: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "ultrayield-curator",
+      "parent": "ultrayield",
+      "reason": "child product of parent protocol ultrayield: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "felix-vaults",
+      "parent": "felix",
+      "reason": "child product of parent protocol felix: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "apex-omni",
+      "parent": "apex-protocol",
+      "reason": "child product of parent protocol apex-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "vfat.io",
+      "parent": "vfat",
+      "reason": "child product of parent protocol vfat: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "hylo-protocol",
+      "parent": "hylo",
+      "reason": "child product of parent protocol hylo: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "marginfi-lending",
+      "parent": "marginfi",
+      "reason": "child product of parent protocol marginfi: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "tempo-stablecoin-dex",
+      "parent": "tempo-dex",
+      "reason": "child product of parent protocol tempo-dex: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "mystic-finance-lending",
+      "parent": "mystic-finance",
+      "reason": "child product of parent protocol mystic-finance: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "avant-aveth",
+      "parent": "avant-protocol",
+      "reason": "child product of parent protocol avant-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "theo-network-thbill",
+      "parent": "theo",
+      "reason": "child product of parent protocol theo: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "gmx-solana",
+      "parent": "gmx",
+      "reason": "child product of parent protocol gmx: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "adrastea-validator",
+      "parent": "adrastea",
+      "reason": "child product of parent protocol adrastea: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "phoenix-perp",
+      "parent": "phoenix",
+      "reason": "child product of parent protocol phoenix: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "templar-lending",
+      "parent": "templar-protocol",
+      "reason": "child product of parent protocol templar-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "felix-cdp",
+      "parent": "felix",
+      "reason": "child product of parent protocol felix: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "ultrayield-vaults",
+      "parent": "ultrayield",
+      "reason": "child product of parent protocol ultrayield: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "perena-vaults",
+      "parent": "perena",
+      "reason": "child product of parent protocol perena: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "native-credit-pool",
+      "parent": "native",
+      "reason": "child product of parent protocol native: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "3jane-lending",
+      "parent": "3jane",
+      "reason": "child product of parent protocol 3jane: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "hyperbeat-earn",
+      "parent": "hyperbeat",
+      "reason": "child product of parent protocol hyperbeat: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "metalx-swap",
+      "parent": "metalx",
+      "reason": "child product of parent protocol metalx: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "bucket-cdp",
+      "parent": "bucket-protocol",
+      "reason": "child product of parent protocol bucket-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "katana-dex",
+      "parent": "katana-ronin-dex",
+      "reason": "child product of parent protocol katana-ronin-dex: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "exponent-strategy-vaults",
+      "parent": "exponent",
+      "reason": "child product of parent protocol exponent: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "syncswap",
+      "parent": "syncswap-protocol",
+      "reason": "child product of parent protocol syncswap-protocol: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "strata-markets",
+      "parent": "strata",
+      "reason": "child product of parent protocol strata: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "reya-perps",
+      "parent": "reya",
+      "reason": "child product of parent protocol reya: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "exponent-risk-tranching",
+      "parent": "exponent",
+      "reason": "child product of parent protocol exponent: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "icarus-cl",
+      "parent": "icarus",
+      "reason": "child product of parent protocol icarus: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "strato-cdp",
+      "parent": "strato",
+      "reason": "child product of parent protocol strato: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "bima-cdp",
+      "parent": "bima",
+      "reason": "child product of parent protocol bima: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "vault-street",
+      "parent": "resolv",
+      "reason": "child product of parent protocol resolv: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "boros",
+      "parent": "pendle",
+      "reason": "child product of parent protocol pendle: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "valantis-sthype-restaking",
+      "parent": "valantis",
+      "reason": "child product of parent protocol valantis: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "btcfi-cdp",
+      "parent": "btcfi",
+      "reason": "child product of parent protocol btcfi: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "turboflow-perps",
+      "parent": "turboflow",
+      "reason": "child product of parent protocol turboflow: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "aftermath-aflp",
+      "parent": "aftermath-finance",
+      "reason": "child product of parent protocol aftermath-finance: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "loopscale-curation",
+      "parent": "loopscale",
+      "reason": "child product of parent protocol loopscale: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    },
+    {
+      "slug": "flying-tulip-ftusd",
+      "parent": "flying-tulip",
+      "reason": "child product of parent protocol flying-tulip: sub-product row; keeping it would double-count the parent's single future token (same parent's implied value counted once per child row)."
+    }
+  ],
+  "flags": {
+    "usdd": [
+      "watchlist-required-but-qualification-doubtful: official watchlist requires inclusion; independent qualification doubts it is a pre-token subject"
+    ],
+    "bittensor-dtao": [
+      "watchlist-required-but-qualification-doubtful: official watchlist requires inclusion; independent qualification doubts it is a pre-token subject"
+    ],
+    "doppler-finance": [
+      "token_live_since_snapshot:doppler-finance/XDP"
+    ],
+    "infinifi": [
+      "token_live_since_snapshot:infinifi-token/INFI"
+    ]
+  }
+}
